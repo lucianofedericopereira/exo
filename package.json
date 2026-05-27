@@ -1,0 +1,19 @@
+{
+  "name": "exo",
+  "type": "module",
+  "version": "0.0.1",
+  "author": "Luciano Federico Pereira",
+  "license": "LGPL-2.1-only",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "vapor-chamber": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

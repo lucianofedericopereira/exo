@@ -1,0 +1,297 @@
+---
+// No server data needed — this page is a pure client-side directive demo.
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EXO</title>
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/favicon/site.webmanifest" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f5f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      max-width: 860px;
+      margin: 0 auto 2.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 2px solid #d4d4cc;
+    }
+
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p  { margin-top: .35rem; color: #666; font-size: .95rem; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      max-width: 860px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    /* ── Section A: Product list ───────────────────────────────────── */
+    .products {
+      background: #fff;
+      border: 1px solid #e0e0d8;
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .products h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+    }
+
+    .product-list { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+
+    .product-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .85rem 1rem;
+      background: #fafaf8;
+      border: 1px solid #ebebeb;
+      border-radius: 7px;
+    }
+
+    .product-name  { font-weight: 500; font-size: .95rem; }
+    .product-price { color: #666; font-size: .88rem; margin-top: .15rem; }
+
+    .btn-add {
+      padding: .4rem .9rem;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .btn-add:hover { background: #333; }
+    .btn-add:active { background: #000; }
+
+    /* ── Section B: Cart summary ──────────────────────────────────── */
+    .cart {
+      background: #fff;
+      border: 1px solid #e0e0d8;
+      border-radius: 10px;
+      padding: 1.5rem;
+      position: sticky;
+      top: 2rem;
+    }
+
+    .cart h2 {
+      font-size: .8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #333;
+      margin-bottom: 1.25rem;
+    }
+
+    .cart-empty {
+      color: #999;
+      font-size: .9rem;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    .cart-summary { display: flex; flex-direction: column; gap: .6rem; }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: .92rem;
+    }
+
+    .cart-row .label { color: #666; }
+    .cart-row .value { font-weight: 600; font-size: 1rem; }
+
+    .cart-total {
+      margin-top: .75rem;
+      padding-top: .75rem;
+      border-top: 1px solid #ebebeb;
+    }
+
+    .cart-total .value { font-size: 1.15rem; }
+
+    /* ── v-scope demo: header badge ───────────────────────────────── */
+    .scope-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: #f0f0eb;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: .25rem .75rem;
+      font-size: .78rem;
+      color: #555;
+      margin-top: .6rem;
+    }
+    .scope-badge .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!--
+    Header — demonstrates v-scope in isolation.
+    The h1 and subtitle are seeded from a local scope, not the bus.
+    The static fallback text ("…") appears for the brief moment before
+    DOMContentLoaded fires, showing exactly when hydration kicks in.
+  -->
+  <header>
+    <div
+      id="page-header"
+      v-scope='{"title":"EXO","badge":"v-scope ✦ v-bind-text ✦ v-show ✦ v-command"}'
+    >
+      <h1 v-bind-text="title">…</h1>
+      <span class="scope-badge">
+        <span class="dot"></span>
+        <span v-bind-text="badge">loading…</span>
+      </span>
+    </div>
+  </header>
+
+  <div class="demo-grid">
+
+    <!--
+      ── Section A: Product list ──────────────────────────────────────────
+      Each button carries v-command="cartAdd" and a v-target with the full
+      product object. No v-scope here — Section A is a pure command emitter.
+      It has no knowledge of the cart or of Section B.
+    -->
+    <section class="products">
+      <h2>Menu</h2>
+      <ul class="product-list">
+
+        <li class="product-item">
+          <div>
+            <div class="product-name">Coffee</div>
+            <div class="product-price">$4.00</div>
+          </div>
+          <button
+            class="btn-add"
+            v-command="cartAdd"
+            v-target='{"id":1,"name":"Coffee","price":4}'
+          >Add to cart</button>
+        </li>
+
+        <li class="product-item">
+          <div>
+            <div class="product-name">Tea</div>
+            <div class="product-price">$3.00</div>
+          </div>
+          <button
+            class="btn-add"
+            v-command="cartAdd"
+            v-target='{"id":2,"name":"Tea","price":3}'
+          >Add to cart</button>
+        </li>
+
+        <li class="product-item">
+          <div>
+            <div class="product-name">Espresso</div>
+            <div class="product-price">$5.00</div>
+          </div>
+          <button
+            class="btn-add"
+            v-command="cartAdd"
+            v-target='{"id":3,"name":"Espresso","price":5}'
+          >Add to cart</button>
+        </li>
+
+      </ul>
+    </section>
+
+    <!--
+      ── Section B: Cart summary ──────────────────────────────────────────
+      Completely separate DOM subtree — no shared parent with Section A
+      except <body>. All bindings read from busState (no v-scope here),
+      demonstrating that the bus is the coordination layer.
+
+      v-show="empty"  → hides this paragraph once an item is added
+      v-show="count"  → shows the summary block when count > 0 (truthy)
+      v-bind-text     → reactively updates textContent from busState paths
+    -->
+    <section class="cart">
+      <h2>Cart</h2>
+
+      <p class="cart-empty" v-show="empty">Your cart is empty.</p>
+
+      <div class="cart-summary" v-show="count">
+        <div class="cart-row">
+          <span class="label">Items</span>
+          <span class="value" v-bind-text="count">0</span>
+        </div>
+        <div class="cart-row cart-total">
+          <span class="label">Total</span>
+          <span class="value">$<span v-bind-text="total">0.00</span></span>
+        </div>
+        <div class="cart-row" style="margin-top:.4rem">
+          <span class="label" style="font-size:.8rem;color:#bbb">Last added</span>
+          <span class="value" style="font-size:.85rem;font-weight:400;color:#555"
+                v-bind-text="lastAdded"></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!--
+    Page script — runs as a module, deferred by the browser.
+    Execution order:
+      1. This script imports directives/index.ts, which creates the bus,
+         creates busState (reactive), and queues the DOMContentLoaded scan.
+      2. We initialize busState and register the cartAdd handler.
+      3. DOMContentLoaded fires → scan() runs → effects are created and
+         seeded with the values we just wrote to busState.
+  -->
+  <script>
+    import { bus, busState } from '../directives/index.ts';
+
+    // Seed initial cart state so effects have real values on first run.
+    busState.count    = 0;
+    busState.total    = '0.00';
+    busState.empty    = true;
+    busState.lastAdded = '';
+
+    // Running total is private to the handler — no need to expose it on busState.
+    let runningTotal = 0;
+
+    bus.register('cartAdd', (cmd) => {
+      runningTotal      += cmd.target.price;
+      busState.count     = busState.count + 1;
+      busState.total     = runningTotal.toFixed(2);
+      busState.empty     = false;
+      busState.lastAdded = cmd.target.name;
+    });
+  </script>
+
+</body>
+</html>
